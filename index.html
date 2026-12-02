@@ -3,122 +3,667 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>訪問記録</title>
+    <title>おはウサ記録(ver.0.1)</title>
     <style>
-        :root { color-scheme: light; }
+        :root {
+            --bg-page: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-hover: #cbd5e1;
+
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+
+            --visited-bg: #ecfdf5;
+            --visited-text: #059669;
+            --visited-border: #a7f3d0;
+
+            --unvisited-bg: #f1f5f9;
+            --unvisited-text: #64748b;
+            --unvisited-border: #e2e8f0;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: clip;
+        }
+
         body {
-            margin: 24px;
-            font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", sans-serif;
-            color: #111;
-            background: #fff;
+            padding: 32px 20px;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-page);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
-        .toolbar { margin-bottom: 12px; }
-        button, input[type="button"] {
-            border: 1px solid #888;
-            border-radius: 4px;
-            background: #fff;
-            padding: 6px 10px;
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        /* ヘッダー・ツールバー */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .header-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .header-io {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ボタン共通 */
+        button {
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
             cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            max-width: 100%;
         }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid transparent;
+            padding: 9px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 9px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .btn-toggle.is-active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: #c7d2fe;
+        }
+
+        .btn-icon {
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-icon:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        /* テーブルコンテナ */
+        .table-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: visible;
+        }
+
         table {
             border-collapse: collapse;
             width: 100%;
-            background: #fff;
-        }
-        th, td {
-            border: 1px solid #aaa;
-            padding: 8px;
             text-align: center;
         }
-        th { background: #f3f3f3; }
-        td.status-cell { width: 90px; cursor: pointer; user-select: none; }
-        td.status-cell.unvisited { color: #111; }
-        td.status-cell.visited { color: #d00000; }
-        td.user-cell, th.user-header { text-align: left; }
+
+        thead th {
+            background: #f8fafc;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 13px 8px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        thead th:first-child {
+            border-top-left-radius: var(--radius-lg);
+        }
+
+        thead th:last-child {
+            border-top-right-radius: var(--radius-lg);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.12s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        td {
+            padding: 11px 8px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        /* 各セルのスタイル */
+        td.order-cell { width: 68px; white-space: nowrap; }
+        td.edit-cell { width: 46px; }
+        td.status-cell { width: 102px; }
+        td.copy-cell { width: 52px; }
+        td.date-cell { width: 52px; }
+
+        .order-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        td.user-cell, th.user-header {
+            text-align: left;
+            padding-left: 14px;
+        }
+
         td.user-cell {
-            max-width: 240px;
+            max-width: 230px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-        td.copy-cell { width: 48px; }
-        td.edit-cell { width: 48px; }
-        .copy-button,
-        .icon-button,
-        .edit-button {
-            width: 36px;
-            height: 32px;
-            padding: 2px;
-            font-size: 18px;
-            line-height: 1;
+            font-weight: 500;
         }
 
-        dialog {
-            width: min(420px, calc(100vw - 48px));
-            border: 1px solid #aaa;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 8px 30px rgb(0 0 0 / 20%);
+        td.user-cell a {
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.15s;
         }
-        dialog::backdrop { background: rgb(0 0 0 / 35%); }
+
+        td.user-cell a:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* 訪問済非表示モード時：デスクトップ表も1行表示に絞る */
+        body.compact-mode .col-extra,
+        body.compact-mode td.order-cell,
+        body.compact-mode td.edit-cell,
+        body.compact-mode td.copy-cell,
+        body.compact-mode td.date-cell {
+            display: none;
+        }
+
+        /* ステータス共通（デスクトップ・モバイル共通の色設計） */
+        .is-visited-pill {
+            background: var(--visited-bg);
+            color: var(--visited-text);
+            border-color: var(--visited-border);
+        }
+
+        .is-unvisited-pill {
+            background: var(--unvisited-bg);
+            color: var(--unvisited-text);
+            border-color: var(--unvisited-border);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            width: 84px;
+        }
+
+        .status-badge.is-visited-pill:hover {
+            filter: brightness(0.96);
+        }
+
+        .status-badge.is-unvisited-pill:hover {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        /* 履歴インジケーター */
+        .history-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .history-dot.is-visited {
+            background: var(--visited-bg);
+            color: var(--visited-text);
+        }
+
+        .history-dot.is-unvisited {
+            color: var(--text-muted);
+        }
+
+        /* コピーツールチップ */
+        .copy-wrap {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .copy-tooltip {
+            opacity: 0;
+            visibility: hidden;
+            position: absolute;
+            z-index: 30;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%) translateY(4px);
+            width: max-content;
+            max-width: min(260px, calc(100vw - 32px));
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            background: #1e293b;
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.4;
+            text-align: left;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.15s ease;
+            pointer-events: none;
+        }
+
+        .copy-wrap:hover .copy-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 空状態 */
+        .empty-state {
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ダイアログ */
+        dialog {
+            width: min(440px, calc(100vw - 28px));
+            max-width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        dialog::backdrop {
+            background: rgb(15 23 42 / 40%);
+            backdrop-filter: blur(4px);
+        }
+
+        dialog[open] {
+            animation: dialog-in 0.18s ease-out;
+        }
+
+        @keyframes dialog-in {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .dialog-title {
+            margin: 0 0 18px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
         .form-grid {
             display: grid;
-            gap: 12px;
+            gap: 16px;
         }
+
         .form-grid label {
             display: grid;
-            gap: 5px;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
         }
+
         .form-grid input,
         .form-grid textarea {
-            box-sizing: border-box;
             width: 100%;
-            padding: 7px;
+            min-width: 0;
+            padding: 10px 12px;
             font: inherit;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .form-grid select {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 7px;
-            font: inherit;
+
+        .form-grid input:focus,
+        .form-grid textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
+
         .form-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 8px;
-            margin-top: 14px;
+            gap: 10px;
+            margin-top: 22px;
         }
-        .copy-wrap { position: relative; display: inline-block; }
-        .copy-tooltip {
+
+        /* モバイルリスト初期非表示 */
+        .mobile-list {
             display: none;
-            position: absolute;
-            z-index: 20;
-            left: 50%;
-            bottom: calc(100% + 8px);
-            transform: translateX(-50%);
-            width: max-content;
-            max-width: 280px;
-            padding: 7px 9px;
-            border-radius: 4px;
-            background: #222;
-            color: #fff;
-            text-align: left;
-            white-space: pre-wrap;
-            box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
         }
-        .copy-wrap:hover .copy-tooltip { display: block; }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 820px) {
+            body {
+                padding: 16px 12px;
+            }
+            .header {
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .header-title {
+                font-size: 20px;
+                gap: 8px;
+            }
+            .toolbar {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 8px;
+                width: 100%;
+            }
+            .btn-primary, .btn-toggle {
+                height: 40px;
+                min-width: 0;
+                width: 100%;
+                padding: 0 10px;
+                font-size: 13px;
+            }
+            .table-card {
+                display: none;
+            }
+            .mobile-list {
+                display: grid;
+                gap: 8px;
+                width: 100%;
+            }
+            .user-card {
+                width: 100%;
+                min-width: 0;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+                padding: 12px;
+                box-shadow: var(--shadow-sm);
+            }
+            .user-card.compact-hidden {
+                padding: 10px 12px;
+            }
+            .user-card.compact-hidden .card-header {
+                margin-bottom: 0;
+            }
+            .user-card.compact-hidden .card-actions,
+            .user-card.compact-hidden .card-dates {
+                display: none;
+            }
+            .card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 10px;
+                min-width: 0;
+            }
+            .card-name {
+                flex: 1 1 auto;
+                min-width: 0;
+                font-size: 15px;
+                font-weight: 700;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .card-name a {
+                color: var(--text-primary);
+                text-decoration: none;
+            }
+            .card-status {
+                flex-shrink: 0;
+                width: 78px;
+                height: 32px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                border: 1px solid transparent;
+                user-select: none;
+            }
+            .card-actions {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+                margin-bottom: 10px;
+                width: 100%;
+            }
+            .card-actions button {
+                height: 34px;
+                font-size: 12px;
+                min-width: 0;
+                padding: 0 4px;
+                gap: 3px;
+            }
+            .card-dates {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 4px;
+                width: 100%;
+            }
+            .date-item {
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 40px;
+                border-radius: var(--radius-sm);
+                background: var(--bg-subtle);
+                color: var(--text-secondary);
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.2;
+            }
+            .date-item.visited {
+                background: var(--visited-bg);
+                color: var(--visited-text);
+                border: 1px solid var(--visited-border);
+            }
+            dialog {
+                padding: 20px 16px;
+            }
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+            .form-actions button {
+                width: 100%;
+                height: 44px;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="toolbar">
-        <button id="add-user" type="button">ユーザ登録</button>
-        <button id="download-json" type="button" class="icon-button" title="JSONをダウンロード" aria-label="JSONをダウンロード">⬇</button>
-        <button id="bulk-import" type="button" class="icon-button" title="一括登録" aria-label="一括登録">📥</button>
-        <input id="import-file" type="file" accept="application/json,.json" hidden>
+    <div class="container">
+        <header class="header">
+            <div class="header-top">
+                <h1 class="header-title">
+                    おはウサ記録
+                    <span class="header-badge" id="user-count">0件</span>
+                </h1>
+                <div class="header-io">
+                    <button id="download-json" type="button" class="btn-icon" title="JSONをダウンロード" aria-label="JSONをダウンロード">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                    <button id="bulk-import" type="button" class="btn-icon" title="一括登録（JSONアップロード）" aria-label="一括登録">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </button>
+                    <input id="import-file" type="file" accept="application/json,.json" hidden>
+                </div>
+            </div>
+            <div class="toolbar">
+                <button id="add-user" type="button" class="btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    ユーザ登録
+                </button>
+                <button id="toggle-hide-visited" type="button" class="btn-secondary btn-toggle" aria-pressed="false">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <span>訪問済を非表示</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="table-card">
+            <table class="desktop-list">
+                <thead id="table-head"></thead>
+                <tbody id="user-list"></tbody>
+            </table>
+        </div>
+
+        <div class="mobile-list" id="user-list-mobile"></div>
     </div>
 
     <dialog id="edit-dialog">
         <form id="edit-form">
+            <h2 class="dialog-title">ユーザ情報の編集</h2>
             <div class="form-grid">
                 <label>
                     ユーザ名
@@ -134,18 +679,19 @@
                 </label>
             </div>
             <div class="form-actions">
-                <button id="cancel-edit" type="button">キャンセル</button>
-                <button type="submit">保存</button>
+                <button id="cancel-edit" type="button" class="btn-secondary">キャンセル</button>
+                <button type="submit" class="btn-primary">保存する</button>
             </div>
         </form>
     </dialog>
 
     <dialog id="user-dialog">
         <form id="user-form">
+            <h2 class="dialog-title">新規ユーザ登録</h2>
             <div class="form-grid">
                 <label>
                     ユーザ名
-                    <input id="user-name" name="name" type="text" required>
+                    <input id="user-name" name="name" type="text" placeholder="表示名を入力" required>
                 </label>
                 <label>
                     URL
@@ -157,21 +703,77 @@
                 </label>
             </div>
             <div class="form-actions">
-                <button id="cancel-user" type="button">キャンセル</button>
-                <button type="submit">登録</button>
+                <button id="cancel-user" type="button" class="btn-secondary">キャンセル</button>
+                <button type="submit" class="btn-primary">登録する</button>
             </div>
         </form>
     </dialog>
 
-    <table>
-        <thead id="table-head"></thead>
-        <tbody id="user-list"></tbody>
-    </table>
-
     <script>
-        const STORAGE_KEY = "chicchi-ai-visitlog-v1";
-        const SEED_URL = "visitlog.json";
+        const STORAGE_KEY = "chicchi-ai-ohausa-v1";
+        const MAX_LOG_COUNT = 40;
+        const RECENT_DAYS_COUNT = 7;
 
+        const SVG_DEFS = {
+            up: { size: 13, strokeWidth: 2.2, nodes: [["polyline", { points: "18 15 12 9 6 15" }]] },
+            down: { size: 13, strokeWidth: 2.2, nodes: [["polyline", { points: "6 9 12 15 18 9" }]] },
+            edit: {
+                size: 14,
+                strokeWidth: 2,
+                nodes: [
+                    ["path", { d: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" }],
+                    ["path", { d: "M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" }]
+                ]
+            },
+            copy: {
+                size: 14,
+                strokeWidth: 2,
+                nodes: [
+                    ["rect", { x: "9", y: "9", width: "13", height: "13", rx: "2", ry: "2" }],
+                    ["path", { d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" }]
+                ]
+            },
+            check: { size: 14, strokeWidth: 2.5, stroke: "#059669", nodes: [["polyline", { points: "20 6 9 17 4 12" }]] },
+            extLink: {
+                size: 12,
+                strokeWidth: 2,
+                style: "opacity:0.5;flex-shrink:0",
+                nodes: [
+                    ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }],
+                    ["polyline", { points: "15 3 21 3 21 9" }],
+                    ["line", { x1: "10", y1: "14", x2: "21", y2: "3" }]
+                ]
+            }
+        };
+
+        function createSvgIcon(name) {
+            const def = SVG_DEFS[name];
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", String(def.size));
+            svg.setAttribute("height", String(def.size));
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", def.stroke || "currentColor");
+            svg.setAttribute("stroke-width", String(def.strokeWidth));
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("stroke-linejoin", "round");
+            if (def.style) svg.setAttribute("style", def.style);
+
+            def.nodes.forEach(([tag, attrs]) => {
+                const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+                Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+                svg.appendChild(el);
+            });
+            return svg;
+        }
+
+        function setButtonContent(button, iconName, labelText = "") {
+            const nodes = [createSvgIcon(iconName)];
+            if (labelText) nodes.push(document.createTextNode(` ${labelText}`));
+            button.replaceChildren(...nodes);
+        }
+
+        /* 日付・データ正規化 */
         function toDateKey(value) {
             if (typeof value === "string") {
                 const match = value.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
@@ -187,41 +789,39 @@
             return `${y}-${m}-${d}`;
         }
 
-        function normalizeData(data) {
+        function isSafeHttpUrl(url) {
+            return /^https?:\/\//i.test(url);
+        }
+
+        function limitLogs(logs) {
+            const uniqueKeys = Array.from(
+                new Set((Array.isArray(logs) ? logs : []).map(toDateKey).filter(Boolean))
+            );
+            return uniqueKeys.sort((a, b) => b.localeCompare(a)).slice(0, MAX_LOG_COUNT);
+        }
+
+        function normalizeUser(user) {
             return {
-                users: (data.users || []).map((user) => ({
-                    name: String(user.name || ""),
-                    url: String(user.url || ""),
-                    message: String(user.message || ""),
-                    logs: (user.logs || []).map(toDateKey).filter(Boolean)
-                }))
+                name: String(user?.name || ""),
+                url: String(user?.url || ""),
+                message: String(user?.message || ""),
+                logs: limitLogs(user?.logs)
             };
         }
 
-        function loadSavedData() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) return normalizeData(JSON.parse(saved));
-            } catch (error) {
-                console.warn("保存データを読み込めませんでした", error);
-            }
-            return null;
+        function normalizeData(raw) {
+            const users = Array.isArray(raw?.users) ? raw.users : [];
+            return { users: users.map(normalizeUser) };
         }
 
-        function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        }
-
-        function getRecentDates(count = 7) {
+        function getRecentDates(count = RECENT_DAYS_COUNT) {
             const today = new Date();
             today.setHours(12, 0, 0, 0);
-            const dates = [];
-            for (let i = 0; i < count; i++) {
+            return Array.from({ length: count }, (_, i) => {
                 const date = new Date(today);
                 date.setDate(today.getDate() - i);
-                dates.push(date);
-            }
-            return dates;
+                return date;
+            });
         }
 
         function formatHeader(date) {
@@ -232,21 +832,161 @@
             return user.logs.includes(dateKey);
         }
 
-        function render() {
-            const dates = getRecentDates(7);
-            const headRow = document.createElement("tr");
+        /* アプリケーション状態とデータ操作 */
+        const state = {
+            data: loadSavedData() || { users: [] },
+            hideVisitedToday: false,
+            editingUserIndex: -1
+        };
 
-            ["編集", "状態", "ユーザ名", "コピー"].forEach((label) => {
+        function loadSavedData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? normalizeData(JSON.parse(saved)) : null;
+            } catch (error) {
+                console.warn("保存データを読み込めませんでした", error);
+                return null;
+            }
+        }
+
+        function commitState() {
+            state.data.users.forEach((user) => {
+                user.logs = limitLogs(user.logs);
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+            render();
+        }
+
+        function addUser({ name, url, message }) {
+            state.data.users.push(normalizeUser({ name, url, message, logs: [] }));
+            commitState();
+        }
+
+        function updateUser(index, { name, url, message }) {
+            const current = state.data.users[index];
+            if (!current) return;
+            state.data.users[index] = normalizeUser({
+                name,
+                url,
+                message,
+                logs: current.logs
+            });
+            commitState();
+        }
+
+        function replaceAllData(imported) {
+            state.data = normalizeData(imported);
+            commitState();
+        }
+
+        function toggleTodayVisit(userIndex, todayKey) {
+            const user = state.data.users[userIndex];
+            if (!user) return;
+            if (isVisited(user, todayKey)) {
+                user.logs = user.logs.filter((key) => key !== todayKey);
+            } else {
+                user.logs.push(todayKey);
+            }
+            commitState();
+        }
+
+        function moveUser(userIndex, delta) {
+            if (state.hideVisitedToday) return;
+            const targetIndex = userIndex + delta;
+            if (targetIndex < 0 || targetIndex >= state.data.users.length) return;
+            const [moved] = state.data.users.splice(userIndex, 1);
+            state.data.users.splice(targetIndex, 0, moved);
+            commitState();
+        }
+
+        /* 共通UIヘルパー */
+        async function copyTextToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                textarea.remove();
+            }
+        }
+
+        function bindCopyButton(button, message, defaultLabel = "", copiedLabel = "") {
+            let timerId = null;
+            setButtonContent(button, "copy", defaultLabel);
+            button.addEventListener("click", async () => {
+                await copyTextToClipboard(message);
+                setButtonContent(button, "check", copiedLabel);
+                if (timerId) clearTimeout(timerId);
+                timerId = setTimeout(() => {
+                    setButtonContent(button, "copy", defaultLabel);
+                    timerId = null;
+                }, 1200);
+            });
+        }
+
+        function createUserLinkElement(user) {
+            if (user.url && isSafeHttpUrl(user.url)) {
+                const link = document.createElement("a");
+                link.href = user.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                const textSpan = document.createElement("span");
+                textSpan.textContent = user.name;
+                link.append(textSpan, createSvgIcon("extLink"));
+                return link;
+            }
+            return document.createTextNode(user.name);
+        }
+
+        function createMoveButton(direction, user, userIndex, totalCount, withLabel = false) {
+            const isUp = direction === "up";
+            const delta = isUp ? -1 : 1;
+            const label = isUp ? "上へ" : "下へ";
+            const isEdge = isUp ? userIndex === 0 : userIndex === totalCount - 1;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = withLabel ? "btn-secondary" : "btn-ghost";
+            btn.title = state.hideVisitedToday ? "非表示中は順序変更できません" : `${label}移動`;
+            btn.setAttribute("aria-label", `${user.name}を${label}移動`);
+            btn.disabled = state.hideVisitedToday || isEdge;
+            setButtonContent(btn, direction, withLabel ? label : "");
+            btn.addEventListener("click", () => moveUser(userIndex, delta));
+            return btn;
+        }
+
+        function getEmptyMessage() {
+            return state.hideVisitedToday && state.data.users.length > 0
+                ? "本日の未訪問ユーザはありません。"
+                : "登録されているユーザがいません。「ユーザ登録」から追加してください。";
+        }
+
+        /* 描画処理 */
+        function renderDesktopTable(entries, dates, todayKey) {
+            const headRow = document.createElement("tr");
+            const fixedCols = [
+                { label: "順序", extra: true },
+                { label: "編集", extra: true },
+                { label: "本日の状態", extra: false },
+                { label: "ユーザ名", extra: false, className: "user-header" },
+                { label: "コピー", extra: true }
+            ];
+
+            fixedCols.forEach((col) => {
                 const th = document.createElement("th");
-                th.textContent = label;
-                if (label === "ユーザ名") th.className = "user-header";
-                if (label === "📋") th.title = "クリップボード";
+                th.textContent = col.label;
+                if (col.className) th.classList.add(col.className);
+                if (col.extra) th.classList.add("col-extra");
                 headRow.appendChild(th);
             });
 
-            dates.forEach((date) => {
+            dates.forEach((date, idx) => {
                 const th = document.createElement("th");
-                th.textContent = formatHeader(date);
+                th.classList.add("col-extra");
+                th.textContent = idx === 0 ? `${formatHeader(date)} (今日)` : formatHeader(date);
                 headRow.appendChild(th);
             });
 
@@ -255,93 +995,86 @@
             const tbody = document.getElementById("user-list");
             tbody.replaceChildren();
 
-            data.users.forEach((user, userIndex) => {
-                const todayKey = toDateKey(new Date());
+            if (entries.length === 0) {
+                const emptyRow = document.createElement("tr");
+                const emptyCell = document.createElement("td");
+                emptyCell.colSpan = state.hideVisitedToday ? 2 : 5 + dates.length;
+                emptyCell.className = "empty-state";
+                emptyCell.textContent = getEmptyMessage();
+                emptyRow.appendChild(emptyCell);
+                tbody.appendChild(emptyRow);
+                return;
+            }
+
+            const totalCount = state.data.users.length;
+            entries.forEach(({ user, userIndex, visitedToday }) => {
                 const row = document.createElement("tr");
 
+                // 順序
+                const orderCell = document.createElement("td");
+                orderCell.className = "order-cell";
+                const orderGroup = document.createElement("div");
+                orderGroup.className = "order-group";
+                orderGroup.append(
+                    createMoveButton("up", user, userIndex, totalCount, false),
+                    createMoveButton("down", user, userIndex, totalCount, false)
+                );
+                orderCell.appendChild(orderGroup);
+
+                // 編集
                 const editCell = document.createElement("td");
                 editCell.className = "edit-cell";
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.textContent = "✎";
-                editButton.className = "edit-button";
-                editButton.title = "編集";
-                editButton.addEventListener("click", () => {
-                    openEditDialog(userIndex);
-                });
-                editCell.appendChild(editButton);
-                row.appendChild(editCell);
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn-ghost";
+                editBtn.title = "編集";
+                setButtonContent(editBtn, "edit");
+                editBtn.addEventListener("click", () => openEditDialog(userIndex));
+                editCell.appendChild(editBtn);
 
-                const status = document.createElement("td");
-                status.className = "status-cell";
-                const visitedToday = isVisited(user, todayKey);
-                status.classList.add(visitedToday ? "visited" : "unvisited");
-                status.textContent = visitedToday ? "訪問済" : "未訪問";
-                status.title = "クリックして訪問状態を登録";
-                status.addEventListener("click", () => {
-                    if (visitedToday) {
-                        user.logs = user.logs.filter((key) => key !== todayKey);
-                    } else {
-                        user.logs.push(todayKey);
-                    }
-                    saveData();
-                    render();
-                });
-                row.appendChild(status);
+                // 本日の状態
+                const statusCell = document.createElement("td");
+                statusCell.className = "status-cell";
+                const statusBadge = document.createElement("span");
+                statusBadge.className = `status-badge ${visitedToday ? "is-visited-pill" : "is-unvisited-pill"}`;
+                statusBadge.textContent = visitedToday ? "✓ 訪問済" : "未訪問";
+                statusBadge.title = "クリックして訪問状態を切り替え";
+                statusBadge.addEventListener("click", () => toggleTodayVisit(userIndex, todayKey));
+                statusCell.appendChild(statusBadge);
 
+                // ユーザ名
                 const nameCell = document.createElement("td");
                 nameCell.className = "user-cell";
-                if (user.url) {
-                    const link = document.createElement("a");
-                    link.href = user.url;
-                    link.target = "_blank";
-                    link.rel = "noopener noreferrer";
-                    link.textContent = user.name;
-                    nameCell.appendChild(link);
-                } else {
-                    nameCell.textContent = user.name;
-                }
-                row.appendChild(nameCell);
+                nameCell.appendChild(createUserLinkElement(user));
 
+                // コピー
                 const copyCell = document.createElement("td");
                 copyCell.className = "copy-cell";
-                const copyButton = document.createElement("button");
-                copyButton.type = "button";
-                copyButton.className = "copy-button";
-                copyButton.textContent = "📋";
-                copyButton.setAttribute("aria-label", "登録メッセージをクリップボードにコピー");
-                copyButton.title = user.message || "メッセージが登録されていません";
-                copyButton.addEventListener("click", async () => {
-                    try {
-                        await navigator.clipboard.writeText(user.message);
-                        copyButton.textContent = "✓";
-                    } catch (error) {
-                        const textarea = document.createElement("textarea");
-                        textarea.value = user.message;
-                        document.body.appendChild(textarea);
-                        textarea.select();
-                        document.execCommand("copy");
-                        textarea.remove();
-                        copyButton.textContent = "✓";
-                    }
-                    setTimeout(() => { copyButton.textContent = "📋"; }, 1200);
-                });
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button";
+                copyBtn.className = "btn-ghost";
+                copyBtn.setAttribute("aria-label", "登録メッセージをクリップボードにコピー");
+                bindCopyButton(copyBtn, user.message);
 
                 const copyWrap = document.createElement("span");
                 copyWrap.className = "copy-wrap";
-                copyWrap.appendChild(copyButton);
-
                 const tooltip = document.createElement("span");
                 tooltip.className = "copy-tooltip";
                 tooltip.textContent = user.message || "メッセージが登録されていません";
-                copyWrap.appendChild(tooltip);
-
+                copyWrap.append(copyBtn, tooltip);
                 copyCell.appendChild(copyWrap);
-                row.appendChild(copyCell);
 
+                row.append(orderCell, editCell, statusCell, nameCell, copyCell);
+
+                // 過去7日履歴
                 dates.forEach((date) => {
                     const dateCell = document.createElement("td");
-                    dateCell.textContent = isVisited(user, toDateKey(date)) ? "〇" : "×";
+                    dateCell.className = "date-cell";
+                    const visited = isVisited(user, toDateKey(date));
+                    const dot = document.createElement("span");
+                    dot.className = `history-dot ${visited ? "is-visited" : "is-unvisited"}`;
+                    dot.textContent = visited ? "✓" : "–";
+                    dateCell.appendChild(dot);
                     row.appendChild(dateCell);
                 });
 
@@ -349,33 +1082,128 @@
             });
         }
 
-        let data = loadSavedData();
-        let editingUserIndex = -1;
+        function renderMobileList(entries, dates, todayKey) {
+            const mobileList = document.getElementById("user-list-mobile");
+            mobileList.replaceChildren();
 
-        if (!data) {
-            fetch(SEED_URL)
-                .then((response) => {
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    return response.json();
-                })
-                .then((seed) => {
-                    data = normalizeData(seed);
-                    saveData();
-                    render();
-                })
-                .catch((error) => {
-                    console.error("訪問記録データを読み込めませんでした", error);
-                    data = { users: [] };
-                    render();
+            if (entries.length === 0) {
+                const emptyDiv = document.createElement("div");
+                emptyDiv.className = "user-card empty-state";
+                emptyDiv.textContent = getEmptyMessage();
+                mobileList.appendChild(emptyDiv);
+                return;
+            }
+
+            const totalCount = state.data.users.length;
+            entries.forEach(({ user, userIndex, visitedToday }) => {
+                const card = document.createElement("div");
+                card.className = `user-card${state.hideVisitedToday ? " compact-hidden" : ""}`;
+
+                // ヘッダ
+                const cardHeader = document.createElement("div");
+                cardHeader.className = "card-header";
+
+                const cardName = document.createElement("div");
+                cardName.className = "card-name";
+                cardName.appendChild(createUserLinkElement(user));
+
+                const cardStatus = document.createElement("div");
+                cardStatus.className = `card-status ${visitedToday ? "is-visited-pill" : "is-unvisited-pill"}`;
+                cardStatus.textContent = visitedToday ? "✓ 訪問済" : "未訪問";
+                cardStatus.addEventListener("click", () => toggleTodayVisit(userIndex, todayKey));
+
+                cardHeader.append(cardName, cardStatus);
+
+                // アクション（上へ、編集、コピー、下へ）
+                const cardActions = document.createElement("div");
+                cardActions.className = "card-actions";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn-secondary";
+                setButtonContent(editBtn, "edit", "編集");
+                editBtn.addEventListener("click", () => openEditDialog(userIndex));
+
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button";
+                copyBtn.className = "btn-secondary";
+                bindCopyButton(copyBtn, user.message, "コピー", "コピー済");
+
+                cardActions.append(
+                    createMoveButton("up", user, userIndex, totalCount, true),
+                    editBtn,
+                    copyBtn,
+                    createMoveButton("down", user, userIndex, totalCount, true)
+                );
+
+                // 過去7日履歴
+                const cardDates = document.createElement("div");
+                cardDates.className = "card-dates";
+                dates.forEach((date) => {
+                    const visited = isVisited(user, toDateKey(date));
+                    const dateItem = document.createElement("div");
+                    dateItem.className = `date-item ${visited ? "visited" : ""}`;
+
+                    const dateLabel = document.createElement("span");
+                    dateLabel.textContent = formatHeader(date);
+                    const markLabel = document.createElement("span");
+                    markLabel.textContent = visited ? "✓" : "–";
+
+                    dateItem.append(dateLabel, markLabel);
+                    cardDates.appendChild(dateItem);
                 });
-        } else {
-            render();
+
+                card.append(cardHeader, cardActions, cardDates);
+                mobileList.appendChild(card);
+            });
         }
 
+        function render() {
+            document.body.classList.toggle("compact-mode", state.hideVisitedToday);
+
+            const todayKey = toDateKey(new Date());
+            const entries = state.data.users
+                .map((user, userIndex) => ({
+                    user,
+                    userIndex,
+                    visitedToday: isVisited(user, todayKey)
+                }))
+                .filter((entry) => !(state.hideVisitedToday && entry.visitedToday));
+
+            const totalCount = state.data.users.length;
+            document.getElementById("user-count").textContent = state.hideVisitedToday
+                ? `${entries.length} / ${totalCount}件`
+                : `${totalCount}件`;
+
+            const dates = getRecentDates();
+            renderDesktopTable(entries, dates, todayKey);
+            renderMobileList(entries, dates, todayKey);
+        }
+
+        /* ダイアログ・イベント設定 */
+        function openEditDialog(userIndex) {
+            const user = state.data.users[userIndex];
+            if (!user) return;
+
+            state.editingUserIndex = userIndex;
+            document.getElementById("edit-name").value = user.name;
+            document.getElementById("edit-url").value = user.url;
+            document.getElementById("edit-message").value = user.message;
+            document.getElementById("edit-dialog").showModal();
+        }
+
+        document.getElementById("toggle-hide-visited").addEventListener("click", (event) => {
+            state.hideVisitedToday = !state.hideVisitedToday;
+            const btn = event.currentTarget;
+            btn.classList.toggle("is-active", state.hideVisitedToday);
+            btn.setAttribute("aria-pressed", String(state.hideVisitedToday));
+            btn.querySelector("span").textContent = state.hideVisitedToday ? "訪問済を表示する" : "訪問済を非表示";
+            render();
+        });
+
         document.getElementById("add-user").addEventListener("click", () => {
-            const dialog = document.getElementById("user-dialog");
             document.getElementById("user-form").reset();
-            dialog.showModal();
+            document.getElementById("user-dialog").showModal();
         });
 
         document.getElementById("cancel-user").addEventListener("click", () => {
@@ -384,16 +1212,15 @@
 
         document.getElementById("user-form").addEventListener("submit", (event) => {
             event.preventDefault();
-
             const name = document.getElementById("user-name").value.trim();
-            const url = document.getElementById("user-url").value.trim();
-            const message = document.getElementById("user-message").value.trim();
             if (!name) return;
 
-            data.users.push({ name, url, message, logs: [] });
-            saveData();
+            addUser({
+                name,
+                url: document.getElementById("user-url").value.trim(),
+                message: document.getElementById("user-message").value.trim()
+            });
             document.getElementById("user-dialog").close();
-            render();
         });
 
         document.getElementById("cancel-edit").addEventListener("click", () => {
@@ -402,41 +1229,24 @@
 
         document.getElementById("edit-form").addEventListener("submit", (event) => {
             event.preventDefault();
-
             const name = document.getElementById("edit-name").value.trim();
-            const url = document.getElementById("edit-url").value.trim();
-            const message = document.getElementById("edit-message").value.trim();
-            if (!name || !data.users[editingUserIndex]) return;
+            if (!name || state.editingUserIndex < 0) return;
 
-            data.users[editingUserIndex] = {
+            updateUser(state.editingUserIndex, {
                 name,
-                url,
-                message,
-                logs: data.users[editingUserIndex].logs
-            };
-            saveData();
+                url: document.getElementById("edit-url").value.trim(),
+                message: document.getElementById("edit-message").value.trim()
+            });
             document.getElementById("edit-dialog").close();
-            render();
         });
 
-        function openEditDialog(userIndex) {
-            const user = data.users[userIndex];
-            if (!user) return;
-
-            editingUserIndex = userIndex;
-            document.getElementById("edit-name").value = user.name;
-            document.getElementById("edit-url").value = user.url;
-            document.getElementById("edit-message").value = user.message;
-            document.getElementById("edit-dialog").showModal();
-        }
-
         document.getElementById("download-json").addEventListener("click", () => {
-            const json = JSON.stringify(data, null, 2);
+            const json = JSON.stringify(state.data, null, 2);
             const blob = new Blob([json], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = `visitlog-${toDateKey(new Date())}.json`;
+            link.download = `ohausalog-${toDateKey(new Date())}.json`;
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -455,9 +1265,10 @@
 
             try {
                 const imported = JSON.parse(await file.text());
-                data = normalizeData(imported);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                render();
+                if (!imported || !Array.isArray(imported.users)) {
+                    throw new Error("users配列が見つかりません");
+                }
+                replaceAllData(imported);
             } catch (error) {
                 window.alert("JSONファイルを読み込めませんでした。形式を確認してください。");
                 console.error(error);
@@ -465,6 +1276,8 @@
                 event.target.value = "";
             }
         });
+
+        render();
     </script>
 </body>
 </html>
