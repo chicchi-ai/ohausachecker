@@ -63,10 +63,15 @@
 
         /* ヘッダー・ツールバー */
         .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
             display: flex;
             flex-direction: column;
             gap: 12px;
             margin-bottom: 24px;
+            padding: 12px 0;
+            background: var(--bg-page);
         }
 
         .header-top {
@@ -482,6 +487,17 @@
             display: none;
         }
 
+        /* 重複ユーザー名の警告表示用スタイル */
+        .duplicate-warning {
+            display: none;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .duplicate-warning.is-visible {
+            display: block;
+        }
+
         /* レスポンシブ対応 */
         @media (max-width: 820px) {
             body {
@@ -692,6 +708,7 @@
                 <label>
                     ユーザ名
                     <input id="user-name" name="name" type="text" placeholder="表示名を入力" required>
+                    <span id="user-name-warning" class="duplicate-warning">このユーザ名は既に登録されています。</span>
                 </label>
                 <label>
                     URL
@@ -711,6 +728,7 @@
 
     <script>
         const STORAGE_KEY = "chicchi-ai-ohausa-v1";
+        const HIDE_VISITED_KEY = "chicchi-ai-ohausa-hide-visited-v1";
         const MAX_LOG_COUNT = 40;
         const RECENT_DAYS_COUNT = 7;
 
@@ -835,7 +853,7 @@
         /* アプリケーション状態とデータ操作 */
         const state = {
             data: loadSavedData() || { users: [] },
-            hideVisitedToday: false,
+            hideVisitedToday: localStorage.getItem(HIDE_VISITED_KEY) === "true",
             editingUserIndex: -1
         };
 
@@ -1194,17 +1212,35 @@
 
         document.getElementById("toggle-hide-visited").addEventListener("click", (event) => {
             state.hideVisitedToday = !state.hideVisitedToday;
+            localStorage.setItem(HIDE_VISITED_KEY, String(state.hideVisitedToday));
             const btn = event.currentTarget;
             btn.classList.toggle("is-active", state.hideVisitedToday);
             btn.setAttribute("aria-pressed", String(state.hideVisitedToday));
             btn.querySelector("span").textContent = state.hideVisitedToday ? "訪問済を表示する" : "訪問済を非表示";
+
             render();
         });
 
+        function updateDuplicateWarning() {
+            const nameInput = document.getElementById("user-name");
+            const warning = document.getElementById("user-name-warning");
+            const name = nameInput.value.trim();
+            const duplicate = name.length > 0 && state.data.users.some((user) =>
+                user.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()
+            );
+            warning.classList.toggle("is-visible", duplicate);
+            nameInput.setAttribute("aria-invalid", String(duplicate));
+            return duplicate;
+        }
+
         document.getElementById("add-user").addEventListener("click", () => {
             document.getElementById("user-form").reset();
+            document.getElementById("user-name-warning").classList.remove("is-visible");
+            document.getElementById("user-name").removeAttribute("aria-invalid");
             document.getElementById("user-dialog").showModal();
         });
+
+        document.getElementById("user-name").addEventListener("input", updateDuplicateWarning);
 
         document.getElementById("cancel-user").addEventListener("click", () => {
             document.getElementById("user-dialog").close();
@@ -1213,7 +1249,7 @@
         document.getElementById("user-form").addEventListener("submit", (event) => {
             event.preventDefault();
             const name = document.getElementById("user-name").value.trim();
-            if (!name) return;
+            if (!name || updateDuplicateWarning()) return;
 
             addUser({
                 name,
@@ -1276,6 +1312,11 @@
                 event.target.value = "";
             }
         });
+
+        const hideVisitedButton = document.getElementById("toggle-hide-visited");
+        hideVisitedButton.classList.toggle("is-active", state.hideVisitedToday);
+        hideVisitedButton.setAttribute("aria-pressed", String(state.hideVisitedToday));
+        hideVisitedButton.querySelector("span").textContent = state.hideVisitedToday ? "訪問済を表示する" : "訪問済を非表示";
 
         render();
     </script>
