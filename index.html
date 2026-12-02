@@ -93,6 +93,19 @@
             min-width: 0;
         }
 
+        .header-title > a {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .header-title > a:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
         .header-badge {
             font-size: 12px;
             font-weight: 600;
@@ -642,7 +655,9 @@
         <header class="header">
             <div class="header-top">
                 <h1 class="header-title">
-                    おはウサ記録
+                    <a href="https://www.chichi-pui.com/search/?age_limit=&amp;tag=%E3%81%8A%E3%81%AF%E3%82%88%E3%82%A6%E3%82%B5%E3%82%AE" target="_blank" rel="noopener noreferrer">おはウサ記録
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5;flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
                     <span class="header-badge" id="user-count">0件</span>
                 </h1>
                 <div class="header-io">
