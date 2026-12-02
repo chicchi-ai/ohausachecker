@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>訪問記録</title>
+    <style>
+        :root { color-scheme: light; }
+        body {
+            margin: 24px;
+            font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", sans-serif;
+            color: #111;
+            background: #fff;
+        }
+        .toolbar { margin-bottom: 12px; }
+        button, input[type="button"] {
+            border: 1px solid #888;
+            border-radius: 4px;
+            background: #fff;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: #fff;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        th { background: #f3f3f3; }
+        td.status-cell { width: 90px; cursor: pointer; user-select: none; }
+        td.status-cell.unvisited { color: #111; }
+        td.status-cell.visited { color: #d00000; }
+        td.user-cell, th.user-header { text-align: left; }
+        td.user-cell {
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        td.copy-cell { width: 48px; }
+        td.edit-cell { width: 48px; }
+        .copy-button,
+        .icon-button,
+        .edit-button {
+            width: 36px;
+            height: 32px;
+            padding: 2px;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        dialog {
+            width: min(420px, calc(100vw - 48px));
+            border: 1px solid #aaa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgb(0 0 0 / 20%);
+        }
+        dialog::backdrop { background: rgb(0 0 0 / 35%); }
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+        .form-grid label {
+            display: grid;
+            gap: 5px;
+        }
+        .form-grid input,
+        .form-grid textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 7px;
+            font: inherit;
+        }
+        .form-grid select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 7px;
+            font: inherit;
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .copy-wrap { position: relative; display: inline-block; }
+        .copy-tooltip {
+            display: none;
+            position: absolute;
+            z-index: 20;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 280px;
+            padding: 7px 9px;
+            border-radius: 4px;
+            background: #222;
+            color: #fff;
+            text-align: left;
+            white-space: pre-wrap;
+            box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+        }
+        .copy-wrap:hover .copy-tooltip { display: block; }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button id="add-user" type="button">ユーザ登録</button>
+        <button id="download-json" type="button" class="icon-button" title="JSONをダウンロード" aria-label="JSONをダウンロード">⬇</button>
+        <button id="bulk-import" type="button" class="icon-button" title="一括登録" aria-label="一括登録">📥</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <dialog id="edit-dialog">
+        <form id="edit-form">
+            <div class="form-grid">
+                <label>
+                    ユーザ名
+                    <input id="edit-name" name="name" type="text" required>
+                </label>
+                <label>
+                    URL
+                    <input id="edit-url" name="url" type="url" placeholder="https://example.com/users/example/">
+                </label>
+                <label>
+                    メッセージ
+                    <textarea id="edit-message" name="message" rows="4"></textarea>
+                </label>
+            </div>
+            <div class="form-actions">
+                <button id="cancel-edit" type="button">キャンセル</button>
+                <button type="submit">保存</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="user-dialog">
+        <form id="user-form">
+            <div class="form-grid">
+                <label>
+                    ユーザ名
+                    <input id="user-name" name="name" type="text" required>
+                </label>
+                <label>
+                    URL
+                    <input id="user-url" name="url" type="url" placeholder="https://example.com/users/example/">
+                </label>
+                <label>
+                    メッセージ
+                    <textarea id="user-message" name="message" rows="4" placeholder="クリップボードにコピーするメッセージ"></textarea>
+                </label>
+            </div>
+            <div class="form-actions">
+                <button id="cancel-user" type="button">キャンセル</button>
+                <button type="submit">登録</button>
+            </div>
+        </form>
+    </dialog>
+
+    <table>
+        <thead id="table-head"></thead>
+        <tbody id="user-list"></tbody>
+    </table>
+
+    <script>
+        const STORAGE_KEY = "chicchi-ai-visitlog-v1";
+        const SEED_URL = "visitlog.json";
+
+        function toDateKey(value) {
+            if (typeof value === "string") {
+                const match = value.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+                if (match) {
+                    return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+                }
+            }
+            const date = value instanceof Date ? value : new Date(value);
+            if (Number.isNaN(date.getTime())) return "";
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function normalizeData(data) {
+            return {
+                users: (data.users || []).map((user) => ({
+                    name: String(user.name || ""),
+                    url: String(user.url || ""),
+                    message: String(user.message || ""),
+                    logs: (user.logs || []).map(toDateKey).filter(Boolean)
+                }))
+            };
+        }
+
+        function loadSavedData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return normalizeData(JSON.parse(saved));
+            } catch (error) {
+                console.warn("保存データを読み込めませんでした", error);
+            }
+            return null;
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getRecentDates(count = 7) {
+            const today = new Date();
+            today.setHours(12, 0, 0, 0);
+            const dates = [];
+            for (let i = 0; i < count; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                dates.push(date);
+            }
+            return dates;
+        }
+
+        function formatHeader(date) {
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function isVisited(user, dateKey) {
+            return user.logs.includes(dateKey);
+        }
+
+        function render() {
+            const dates = getRecentDates(7);
+            const headRow = document.createElement("tr");
+
+            ["編集", "状態", "ユーザ名", "コピー"].forEach((label) => {
+                const th = document.createElement("th");
+                th.textContent = label;
+                if (label === "ユーザ名") th.className = "user-header";
+                if (label === "📋") th.title = "クリップボード";
+                headRow.appendChild(th);
+            });
+
+            dates.forEach((date) => {
+                const th = document.createElement("th");
+                th.textContent = formatHeader(date);
+                headRow.appendChild(th);
+            });
+
+            document.getElementById("table-head").replaceChildren(headRow);
+
+            const tbody = document.getElementById("user-list");
+            tbody.replaceChildren();
+
+            data.users.forEach((user, userIndex) => {
+                const todayKey = toDateKey(new Date());
+                const row = document.createElement("tr");
+
+                const editCell = document.createElement("td");
+                editCell.className = "edit-cell";
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.textContent = "✎";
+                editButton.className = "edit-button";
+                editButton.title = "編集";
+                editButton.addEventListener("click", () => {
+                    openEditDialog(userIndex);
+                });
+                editCell.appendChild(editButton);
+                row.appendChild(editCell);
+
+                const status = document.createElement("td");
+                status.className = "status-cell";
+                const visitedToday = isVisited(user, todayKey);
+                status.classList.add(visitedToday ? "visited" : "unvisited");
+                status.textContent = visitedToday ? "訪問済" : "未訪問";
+                status.title = "クリックして訪問状態を登録";
+                status.addEventListener("click", () => {
+                    if (visitedToday) {
+                        user.logs = user.logs.filter((key) => key !== todayKey);
+                    } else {
+                        user.logs.push(todayKey);
+                    }
+                    saveData();
+                    render();
+                });
+                row.appendChild(status);
+
+                const nameCell = document.createElement("td");
+                nameCell.className = "user-cell";
+                if (user.url) {
+                    const link = document.createElement("a");
+                    link.href = user.url;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = user.name;
+                    nameCell.appendChild(link);
+                } else {
+                    nameCell.textContent = user.name;
+                }
+                row.appendChild(nameCell);
+
+                const copyCell = document.createElement("td");
+                copyCell.className = "copy-cell";
+                const copyButton = document.createElement("button");
+                copyButton.type = "button";
+                copyButton.className = "copy-button";
+                copyButton.textContent = "📋";
+                copyButton.setAttribute("aria-label", "登録メッセージをクリップボードにコピー");
+                copyButton.title = user.message || "メッセージが登録されていません";
+                copyButton.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(user.message);
+                        copyButton.textContent = "✓";
+                    } catch (error) {
+                        const textarea = document.createElement("textarea");
+                        textarea.value = user.message;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand("copy");
+                        textarea.remove();
+                        copyButton.textContent = "✓";
+                    }
+                    setTimeout(() => { copyButton.textContent = "📋"; }, 1200);
+                });
+
+                const copyWrap = document.createElement("span");
+                copyWrap.className = "copy-wrap";
+                copyWrap.appendChild(copyButton);
+
+                const tooltip = document.createElement("span");
+                tooltip.className = "copy-tooltip";
+                tooltip.textContent = user.message || "メッセージが登録されていません";
+                copyWrap.appendChild(tooltip);
+
+                copyCell.appendChild(copyWrap);
+                row.appendChild(copyCell);
+
+                dates.forEach((date) => {
+                    const dateCell = document.createElement("td");
+                    dateCell.textContent = isVisited(user, toDateKey(date)) ? "〇" : "×";
+                    row.appendChild(dateCell);
+                });
+
+                tbody.appendChild(row);
+            });
+        }
+
+        let data = loadSavedData();
+        let editingUserIndex = -1;
+
+        if (!data) {
+            fetch(SEED_URL)
+                .then((response) => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then((seed) => {
+                    data = normalizeData(seed);
+                    saveData();
+                    render();
+                })
+                .catch((error) => {
+                    console.error("訪問記録データを読み込めませんでした", error);
+                    data = { users: [] };
+                    render();
+                });
+        } else {
+            render();
+        }
+
+        document.getElementById("add-user").addEventListener("click", () => {
+            const dialog = document.getElementById("user-dialog");
+            document.getElementById("user-form").reset();
+            dialog.showModal();
+        });
+
+        document.getElementById("cancel-user").addEventListener("click", () => {
+            document.getElementById("user-dialog").close();
+        });
+
+        document.getElementById("user-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("user-name").value.trim();
+            const url = document.getElementById("user-url").value.trim();
+            const message = document.getElementById("user-message").value.trim();
+            if (!name) return;
+
+            data.users.push({ name, url, message, logs: [] });
+            saveData();
+            document.getElementById("user-dialog").close();
+            render();
+        });
+
+        document.getElementById("cancel-edit").addEventListener("click", () => {
+            document.getElementById("edit-dialog").close();
+        });
+
+        document.getElementById("edit-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("edit-name").value.trim();
+            const url = document.getElementById("edit-url").value.trim();
+            const message = document.getElementById("edit-message").value.trim();
+            if (!name || !data.users[editingUserIndex]) return;
+
+            data.users[editingUserIndex] = {
+                name,
+                url,
+                message,
+                logs: data.users[editingUserIndex].logs
+            };
+            saveData();
+            document.getElementById("edit-dialog").close();
+            render();
+        });
+
+        function openEditDialog(userIndex) {
+            const user = data.users[userIndex];
+            if (!user) return;
+
+            editingUserIndex = userIndex;
+            document.getElementById("edit-name").value = user.name;
+            document.getElementById("edit-url").value = user.url;
+            document.getElementById("edit-message").value = user.message;
+            document.getElementById("edit-dialog").showModal();
+        }
+
+        document.getElementById("download-json").addEventListener("click", () => {
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `visitlog-${toDateKey(new Date())}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("bulk-import").addEventListener("click", () => {
+            const confirmed = window.confirm("ブラウザに保存されているデータを破棄し、選択したファイルで置き換えますか？");
+            if (!confirmed) return;
+            document.getElementById("import-file").click();
+        });
+
+        document.getElementById("import-file").addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const imported = JSON.parse(await file.text());
+                data = normalizeData(imported);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                render();
+            } catch (error) {
+                window.alert("JSONファイルを読み込めませんでした。形式を確認してください。");
+                console.error(error);
+            } finally {
+                event.target.value = "";
+            }
+        });
+    </script>
+</body>
+</html>
