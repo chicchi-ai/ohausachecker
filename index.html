@@ -851,8 +851,16 @@
         }
 
         /* アプリケーション状態とデータ操作 */
+        const savedData = loadSavedData();
         const state = {
-            data: loadSavedData() || { users: [] },
+            data: savedData || normalizeData({
+                users: [{
+                    name: "ちっち",
+                    url: "https://www.chichi-pui.com/users/user_3yCGosBkf4/",
+                    message: "",
+                    logs: []
+                }]
+            }),
             hideVisitedToday: localStorage.getItem(HIDE_VISITED_KEY) === "true",
             editingUserIndex: -1
         };
@@ -1319,6 +1327,10 @@
         hideVisitedButton.querySelector("span").textContent = state.hideVisitedToday ? "訪問済を表示する" : "訪問済を非表示";
 
         render();
+
+        if (!savedData) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        }
     </script>
 </body>
 </html>
