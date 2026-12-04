@@ -271,14 +271,20 @@
         /* 各セルのスタイル */
         td.order-cell { width: 68px; white-space: nowrap; }
         td.edit-cell { width: 46px; }
-        td.status-cell { width: 102px; }
-        td.copy-cell { width: 52px; }
+        td.status-cell { width: 146px; }
         td.date-cell { width: 52px; }
 
         .order-group {
             display: inline-flex;
             align-items: center;
             gap: 2px;
+        }
+
+        .status-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         td.user-cell, th.user-header {
@@ -312,7 +318,6 @@
         body.compact-mode .col-extra,
         body.compact-mode td.order-cell,
         body.compact-mode td.edit-cell,
-        body.compact-mode td.copy-cell,
         body.compact-mode td.date-cell {
             display: none;
         }
@@ -600,7 +605,7 @@
             }
             .card-actions {
                 display: grid;
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 6px;
                 margin-bottom: 10px;
                 width: 100%;
@@ -1012,8 +1017,7 @@
                 { label: "順序", extra: true },
                 { label: "編集", extra: true },
                 { label: "本日の状態", extra: false },
-                { label: "ユーザ名", extra: false, className: "user-header" },
-                { label: "コピー", extra: true }
+                { label: "ユーザ名", extra: false, className: "user-header" }
             ];
 
             fixedCols.forEach((col) => {
@@ -1039,7 +1043,7 @@
             if (entries.length === 0) {
                 const emptyRow = document.createElement("tr");
                 const emptyCell = document.createElement("td");
-                emptyCell.colSpan = state.hideVisitedToday ? 2 : 5 + dates.length;
+                emptyCell.colSpan = state.hideVisitedToday ? 2 : 4 + dates.length;
                 emptyCell.className = "empty-state";
                 emptyCell.textContent = getEmptyMessage();
                 emptyRow.appendChild(emptyCell);
@@ -1081,19 +1085,11 @@
                 statusBadge.textContent = visitedToday ? "✓ 訪問済" : "未訪問";
                 statusBadge.title = "クリックして訪問状態を切り替え";
                 statusBadge.addEventListener("click", () => toggleTodayVisit(userIndex, todayKey));
-                statusCell.appendChild(statusBadge);
 
-                // ユーザ名
-                const nameCell = document.createElement("td");
-                nameCell.className = "user-cell";
-                nameCell.appendChild(createUserLinkElement(user));
-
-                // コピー
-                const copyCell = document.createElement("td");
-                copyCell.className = "copy-cell";
                 const copyBtn = document.createElement("button");
                 copyBtn.type = "button";
                 copyBtn.className = "btn-ghost";
+                copyBtn.title = "登録メッセージをコピー";
                 copyBtn.setAttribute("aria-label", "登録メッセージをクリップボードにコピー");
                 bindCopyButton(copyBtn, user.message);
 
@@ -1103,9 +1099,18 @@
                 tooltip.className = "copy-tooltip";
                 tooltip.textContent = user.message || "メッセージが登録されていません";
                 copyWrap.append(copyBtn, tooltip);
-                copyCell.appendChild(copyWrap);
 
-                row.append(orderCell, editCell, statusCell, nameCell, copyCell);
+                const statusActions = document.createElement("div");
+                statusActions.className = "status-actions";
+                statusActions.append(copyWrap, statusBadge);
+                statusCell.appendChild(statusActions);
+
+                // ユーザ名
+                const nameCell = document.createElement("td");
+                nameCell.className = "user-cell";
+                nameCell.appendChild(createUserLinkElement(user));
+
+                row.append(orderCell, editCell, statusCell, nameCell);
 
                 // 過去7日履歴
                 dates.forEach((date) => {
@@ -1153,7 +1158,21 @@
                 cardStatus.textContent = visitedToday ? "✓ 訪問済" : "未訪問";
                 cardStatus.addEventListener("click", () => toggleTodayVisit(userIndex, todayKey));
 
-                cardHeader.append(cardName, cardStatus);
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button";
+                copyBtn.className = "btn-ghost";
+                copyBtn.title = "登録メッセージをコピー";
+                copyBtn.setAttribute("aria-label", "登録メッセージをクリップボードにコピー");
+                bindCopyButton(copyBtn, user.message);
+
+                const copyWrap = document.createElement("span");
+                copyWrap.className = "copy-wrap";
+                const tooltip = document.createElement("span");
+                tooltip.className = "copy-tooltip";
+                tooltip.textContent = user.message || "メッセージが登録されていません";
+                copyWrap.append(copyBtn, tooltip);
+
+                cardHeader.append(cardName, copyWrap, cardStatus);
 
                 // アクション（上へ、編集、コピー、下へ）
                 const cardActions = document.createElement("div");
@@ -1165,15 +1184,9 @@
                 setButtonContent(editBtn, "edit", "編集");
                 editBtn.addEventListener("click", () => openEditDialog(userIndex));
 
-                const copyBtn = document.createElement("button");
-                copyBtn.type = "button";
-                copyBtn.className = "btn-secondary";
-                bindCopyButton(copyBtn, user.message, "コピー", "コピー済");
-
                 cardActions.append(
                     createMoveButton("up", user, userIndex, totalCount, true),
                     editBtn,
-                    copyBtn,
                     createMoveButton("down", user, userIndex, totalCount, true)
                 );
 
